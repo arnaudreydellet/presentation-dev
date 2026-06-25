@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Briefing technique — Professionnalisation de la plateforme</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter+Tight:wght@400;500;600&family=Sora:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F6F3EE;
+    --surface:#FFFFFF;
+    --ink:#1B2A47;
+    --body:#566073;
+    --muted:#8C909B;
+    --accent:#A97C3F;
+    --brick:#9E5240;
+    --line:#E6E1D7;
+    --line-strong:#D9D3C6;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{background:var(--paper);color:var(--ink);
+    font-family:"Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow:hidden}
+
+  .deck{position:relative;height:100vh;width:100%}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+    padding:clamp(28px,6vw,100px);opacity:0;visibility:hidden;transform:translateY(10px);
+    transition:opacity .45s ease,transform .45s ease,visibility .45s;overflow-y:auto}
+  .slide.active{opacity:1;visibility:visible;transform:none}
+  .inner{width:100%;max-width:900px;margin:0 auto}
+
+  .eyebrow{font-family:"Sora",sans-serif;font-size:11.5px;font-weight:600;letter-spacing:.2em;
+    text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:13px;margin-bottom:20px}
+  .eyebrow::before{content:"";width:28px;height:1px;background:var(--accent)}
+  .eyebrow.warn{color:var(--brick)}
+  .eyebrow.warn::before{background:var(--brick)}
+
+  h1{font-family:"Fraunces",serif;font-weight:500;font-size:clamp(29px,4.6vw,50px);
+    line-height:1.08;letter-spacing:-.01em;margin-bottom:18px;color:var(--ink)}
+  h1 em{font-style:italic;color:var(--accent)}
+  h1 .warned{color:var(--brick)}
+  .lede{font-size:clamp(15px,1.5vw,18px);color:var(--body);max-width:62ch;line-height:1.6}
+
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}
+  .step{border:1px solid var(--line);border-radius:12px;padding:22px 20px;background:var(--surface)}
+  .step .n{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--accent);margin-bottom:11px}
+  .step h3{font-family:"Fraunces",serif;font-weight:500;font-size:20px;margin-bottom:7px;color:var(--ink)}
+  .step p{font-size:13.5px;color:var(--body);line-height:1.5}
+  .step p b{color:var(--ink);font-weight:600}
+
+  .stack{display:flex;flex-direction:column;align-items:center;margin:34px 0 4px}
+  .node{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:13px 20px;text-align:center}
+  .tier{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+  .tier .role{font-family:"Sora",sans-serif;font-size:12.5px;font-weight:600;color:var(--ink)}
+  .tier .sub{font-size:10.5px;color:var(--muted);margin-top:2px}
+  .node.wide{min-width:330px;max-width:540px;width:100%}
+  .node .layer-name{font-size:16px;font-weight:600;color:var(--ink)}
+  .node .layer-desc{font-size:12.5px;color:var(--body);margin-top:4px;line-height:1.45}
+  .node .tag{font-family:"Sora",sans-serif;font-size:10px;letter-spacing:.15em;
+    text-transform:uppercase;color:var(--accent);margin-bottom:5px}
+  .node .pill{display:inline-block;margin-top:8px;font-family:"JetBrains Mono",monospace;font-size:11px;
+    color:var(--accent);border:1px solid var(--line-strong);border-radius:20px;padding:3px 11px}
+  .connector{width:1px;height:26px;background:var(--line-strong);position:relative}
+  .connector::after{content:"";position:absolute;bottom:0;left:50%;transform:translateX(-50%);
+    border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid var(--line-strong)}
+  .conn-label{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--muted);
+    background:var(--paper);padding:1px 8px;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);white-space:nowrap}
+
+  .punch{font-family:"Fraunces",serif;font-weight:500;font-size:clamp(19px,2.2vw,26px);
+    line-height:1.32;margin:30px 0 24px;max-width:28ch;color:var(--ink)}
+  .punch b{color:var(--brick);font-weight:600}
+  .reasons{display:flex;flex-direction:column;gap:14px;max-width:62ch}
+  .reason{display:flex;gap:14px;align-items:flex-start}
+  .reason .mk{flex:none;width:7px;height:7px;border-radius:50%;background:var(--brick);margin-top:8px}
+  .reason p{font-size:14.5px;color:var(--body);line-height:1.5}
+  .reason p b{color:var(--ink);font-weight:600}
+  .footnote{margin-top:28px;font-size:12.5px;color:var(--muted);line-height:1.55;
+    border-left:2px solid var(--line-strong);padding-left:14px;max-width:64ch}
+
+  .deliv{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-top:32px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--surface);
+    display:flex;gap:15px;align-items:flex-start}
+  .card .ic{flex:none;font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--accent);
+    border:1px solid var(--line-strong);border-radius:7px;width:32px;height:32px;
+    display:flex;align-items:center;justify-content:center}
+  .card h4{font-family:"Inter Tight";font-size:15.5px;font-weight:600;margin-bottom:4px;color:var(--ink)}
+  .card p{font-size:12.5px;color:var(--body);line-height:1.5}
+  .target-line{display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+    font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--muted);
+    margin-top:28px;padding:15px 18px;border:1px dashed var(--line-strong);border-radius:11px}
+  .target-line .chip{color:var(--ink);background:var(--paper);border:1px solid var(--line-strong);
+    padding:6px 11px;border-radius:7px;white-space:nowrap}
+  .target-line .arrow{color:var(--accent)}
+  .target-line .chip.host{border-color:var(--accent);color:var(--accent)}
+
+  .nav{position:fixed;z-index:10;bottom:24px;left:50%;transform:translateX(-50%);
+    display:flex;align-items:center;gap:16px}
+  .dots{display:flex;gap:8px}
+  .dot{width:7px;height:7px;border-radius:50%;border:1px solid var(--muted);
+    background:transparent;cursor:pointer;padding:0;transition:.25s}
+  .dot.on{background:var(--accent);border-color:var(--accent)}
+  .arrows{display:flex;gap:8px}
+  .arrows button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line-strong);
+    background:var(--surface);color:var(--ink);cursor:pointer;font-size:15px;
+    display:flex;align-items:center;justify-content:center;transition:.2s}
+  .arrows button:hover{border-color:var(--accent);color:var(--accent)}
+  .arrows button:disabled{opacity:.35;cursor:default}
+  .counter{position:fixed;z-index:10;top:24px;right:clamp(20px,5vw,52px);
+    font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--muted)}
+  .counter b{color:var(--accent)}
+  .brandmark{position:fixed;z-index:10;top:24px;left:clamp(20px,5vw,52px);
+    font-family:"Fraunces",serif;font-size:14.5px;color:var(--body);letter-spacing:.02em}
+  .brandmark span{color:var(--accent)}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+
+  @media (max-width:760px){
+    .steps,.deliv{grid-template-columns:1fr}
+    .node.wide{min-width:0}
+    .slide{padding:60px 22px 92px}
+  }
+  @media (prefers-reduced-motion:reduce){.slide{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<div class="brandmark">Gapless <span>·</span> dossier technique</div>
+<div class="counter"><b id="cur">01</b> / <span id="tot">05</span></div>
+
+<div class="deck">
+
+  <!-- 1 -->
+  <section class="slide active">
+    <div class="inner">
+      <div class="eyebrow">L'outil en bref</div>
+      <h1>Ce que fait <em>la plateforme</em></h1>
+      <p class="lede">Une plateforme de maths pour le secondaire qui repère les lacunes de chaque élève, puis l'aide à les combler. Trois espaces : élève, professeur, proviseur.</p>
+      <div class="steps">
+        <div class="step"><div class="n">01</div><h3>Diagnostic</h3><p>L'élève passe une évaluation qui détecte précisément ses lacunes des années précédentes.</p></div>
+        <div class="step"><div class="n">02</div><h3>Remédiation</h3><p>Il reçoit des fiches interactives ciblées — <b>~300 fiches au catalogue</b> — débloquées une à une selon ses lacunes.</p></div>
+        <div class="step"><div class="n">03</div><h3>Suivi</h3><p>Le prof et le proviseur visualisent la progression : par élève, par classe, par établissement.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="eyebrow">État actuel · architecture</div>
+      <h1>Comment c'est construit <em>aujourd'hui</em></h1>
+      <p class="lede">Tout repose sur des services Google. C'est ce qui m'a permis de tout développer seul — et c'est aussi la limite à lever.</p>
+      <div class="stack">
+        <div class="tier">
+          <div class="node"><div class="role">Élève</div><div class="sub">navigateur</div></div>
+          <div class="node"><div class="role">Prof</div><div class="sub">navigateur</div></div>
+          <div class="node"><div class="role">Proviseur</div><div class="sub">navigateur</div></div>
+        </div>
+        <div class="connector"><span class="conn-label">pages HTML statiques</span></div>
+        <div class="node wide">
+          <div class="tag">Front</div>
+          <div class="layer-name">GitHub Pages</div>
+          <div class="layer-desc">Les 3 espaces + ~300 fiches de remédiation interactives (HTML autonomes). L'espace élève appelle et débloque ces fiches une à une selon le diagnostic.</div>
+          <span class="pill">~300 fiches HTML</span>
+        </div>
+        <div class="connector"><span class="conn-label">appels HTTP</span></div>
+        <div class="node wide"><div class="tag">Logique serveur</div><div class="layer-name">Google Apps Script</div><div class="layer-desc">Sert d'« API » : reçoit les requêtes, lit et écrit les résultats.</div></div>
+        <div class="connector"><span class="conn-label">lecture / écriture</span></div>
+        <div class="node wide"><div class="tag">Données</div><div class="layer-name">Google Sheets</div><div class="layer-desc">Fait office de base de données : comptes, résultats, progression.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="eyebrow warn">Limite n°1 · technique</div>
+      <h1>Ça ne tient pas quand <span class="warned">beaucoup d'élèves</span> se connectent en même temps</h1>
+      <p class="punch">Google Sheets et Apps Script sont parfaits pour une démo, <b>pas pour des classes entières en simultané.</b></p>
+      <div class="reasons">
+        <div class="reason"><div class="mk"></div><p><b>Connexions en parallèle limitées</b> — une classe de 30 élèves qui démarrent ensemble sature déjà le service.</p></div>
+        <div class="reason"><div class="mk"></div><p><b>Lenteur</b> — chaque action passe par Google et peut prendre plusieurs secondes sous charge.</p></div>
+        <div class="reason"><div class="mk"></div><p><b>Risque de coupure</b> — des quotas journaliers peuvent bloquer l'outil en pleine séance.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="eyebrow warn">Limite n°2 · juridique</div>
+      <h1>Les données d'élèves ne sont <span class="warned">pas hébergées proprement</span></h1>
+      <p class="punch">Des données de <b>mineurs</b> stockées dans un Google Sheets lié à un compte personnel.</p>
+      <div class="reasons">
+        <div class="reason"><div class="mk"></div><p><b>Pas de garantie d'hébergement en Europe</b> ni de cadre contractuel pour ce traitement.</p></div>
+        <div class="reason"><div class="mk"></div><p><b>Aucune information des responsables légaux</b> ni de gestion des droits (accès, suppression).</p></div>
+        <div class="reason"><div class="mk"></div><p><b>Pas de durée de conservation</b> ni de procédure d'effacement définie.</p></div>
+      </div>
+      <p class="footnote">Je ne suis pas juriste : ce volet est à valider avec un DPO ou un conseil spécialisé, idéalement via une analyse d'impact (AIPD), puisque l'outil traite des données de mineurs.</p>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="inner">
+      <div class="eyebrow">Ta mission · ce que je ne peux pas faire seul</div>
+      <h1>Ce qu'un développeur doit <em>mettre en place</em></h1>
+      <p class="lede">Le front et les ~300 fiches peuvent rester. L'enjeu : reconstruire la couche données sur des fondations professionnelles, rapides et conformes.</p>
+      <div class="deliv">
+        <div class="card"><div class="ic">01</div><div><h4>Vraie base de données</h4><p>Une base type PostgreSQL à la place de Sheets : rapide et fiable même avec des milliers d'élèves.</p></div></div>
+        <div class="card"><div class="ic">02</div><div><h4>Backend &amp; API</h4><p>Un service serveur qui remplace Apps Script : authentification sécurisée, gestion des rôles, montée en charge.</p></div></div>
+        <div class="card"><div class="ic">03</div><div><h4>Hébergement conforme</h4><p>Déploiement chez un hébergeur européen, chiffrement, sauvegardes automatiques.</p></div></div>
+        <div class="card"><div class="ic">04</div><div><h4>Mise en conformité RGPD</h4><p>Registre, information des familles, gestion des droits, durées de conservation.</p></div></div>
+      </div>
+      <div class="target-line">
+        <span>Cible :</span>
+        <span class="chip">Front + fiches (conservés)</span><span class="arrow">→</span>
+        <span class="chip">API backend</span><span class="arrow">→</span>
+        <span class="chip">PostgreSQL</span><span class="arrow">→</span>
+        <span class="chip host">Hébergement UE</span>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<nav class="nav" aria-label="Navigation des slides">
+  <div class="arrows"><button id="prev" aria-label="Slide précédent">‹</button></div>
+  <div class="dots" id="dots"></div>
+  <div class="arrows"><button id="next" aria-label="Slide suivant">›</button></div>
+</nav>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  const dotsWrap=document.getElementById('dots');
+  const prev=document.getElementById('prev'),next=document.getElementById('next');
+  const cur=document.getElementById('cur');
+  document.getElementById('tot').textContent=String(slides.length).padStart(2,'0');
+  let i=0;
+  slides.forEach((_,k)=>{const d=document.createElement('button');
+    d.className='dot'+(k===0?' on':'');d.setAttribute('aria-label','Slide '+(k+1));
+    d.onclick=()=>go(k);dotsWrap.appendChild(d)});
+  const dots=[...dotsWrap.children];
+  function go(n){
+    i=Math.max(0,Math.min(slides.length-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    dots.forEach((d,k)=>d.classList.toggle('on',k===i));
+    cur.textContent=String(i+1).padStart(2,'0');
+    prev.disabled=i===0;next.disabled=i===slides.length-1;slides[i].scrollTop=0;
+  }
+  prev.onclick=()=>go(i-1);next.onclick=()=>go(i+1);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(i+1)}
+    if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(i-1)}
+  });
+  let sx=0;addEventListener('touchstart',e=>sx=e.touches[0].clientX,{passive:true});
+  addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)>60){dx<0?go(i+1):go(i-1)}},{passive:true});
+  go(0);
+</script>
+</body>
+</html>
